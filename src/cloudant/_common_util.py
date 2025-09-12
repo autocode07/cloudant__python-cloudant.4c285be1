@@ -392,7 +392,7 @@ class CloudFoundryService(object):
     @property
     def port(self):
         """ Return service port. """
-        return str(self._port)
+        return self._port
 
     @property
     def url(self):
