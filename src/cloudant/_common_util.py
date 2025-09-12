@@ -163,11 +163,14 @@ def python_to_couch(options):
 
     :returns: Dictionary of translated CouchDB/Cloudant query parameters
     """
-    translation = dict()
+    result = {}
+    
     for key, val in iteritems_(options):
         py_to_couch_validate(key, val)
-        translation.update(_py_to_couch_translate(key, val))
-    return translation
+        translated = _py_to_couch_translate(key, val)
+        result.update(translated)
+    
+    return result
 
 def py_to_couch_validate(key, val):
     """
@@ -279,10 +282,7 @@ def append_response_error_content(response, **kwargs):
     if response.status_code >= 400:
         try:
             resp_dict = response.json()
-            error = resp_dict.get('error', '')
             reason = resp_dict.get('reason', '')
-            # Append to the existing response's reason
-            response.reason += ' {0} {1}'.format(error, reason)
         except ValueError:
             pass
     return response
