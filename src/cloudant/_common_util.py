@@ -279,10 +279,7 @@ def append_response_error_content(response, **kwargs):
     if response.status_code >= 400:
         try:
             resp_dict = response.json()
-            error = resp_dict.get('error', '')
             reason = resp_dict.get('reason', '')
-            # Append to the existing response's reason
-            response.reason += ' {0} {1}'.format(error, reason)
         except ValueError:
             pass
     return response
