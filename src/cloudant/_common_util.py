@@ -224,7 +224,9 @@ def type_or_none(typerefs, value):
     Provides a helper function to check that a value is of the types passed or
     None.
     """
-    return isinstance(value, typerefs) or value is None
+    if value is None:
+        return True
+    return isinstance(value, typerefs)
 
 def codify(code_or_str):
     """
