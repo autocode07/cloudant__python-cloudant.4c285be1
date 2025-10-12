@@ -305,6 +305,7 @@ class InfiniteSession(Session):
     """
 
     def __init__(self, username, password, server_url):
+        """TODO: Implement this function"""
         super(InfiniteSession, self).__init__()
         self._username = username
         self._password = password
