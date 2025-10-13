@@ -382,7 +382,8 @@ class CloudFoundryService(object):
     @property
     def name(self):
         """ Return service name. """
-        return self._name
+        """TODO: Implement this function"""
+        pass
 
     @property
     def password(self):

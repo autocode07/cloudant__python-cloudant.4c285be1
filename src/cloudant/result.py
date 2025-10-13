@@ -470,14 +470,25 @@ class QueryResult(Result):
 
         :returns: Document data as a list in JSON format
         """
-        # Argument can only be an integer or an integer slice.
-        if ((isinstance(arg, int)) or
-                (isinstance(arg, slice) and
-                 type_or_none(int, arg.start) and
-                 type_or_none(int, arg.stop))):
-            return super(QueryResult, self).__getitem__(arg)
+        data = None
+        if isinstance(arg, int):
+            data = self._handle_result_by_index(arg)
+        elif isinstance(arg, slice):
+            # slice is entire result set - no additional processing required
+            if arg.start is None and arg.stop is None:
+                data = self._ref(**self.options)
+            # index slice identified
+            elif (type_or_none(int, arg.start) and
+                  type_or_none(int, arg.stop)):
+                data = self._handle_result_by_idx_slice(arg)
+            else:
+                raise ResultException(101, arg)
         else:
             raise ResultException(101, arg)
+    
+        if data is None:
+            raise ResultException(101, arg)
+        return self._parse_data(data)
 
     def _parse_data(self, data):
         """
