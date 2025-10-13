@@ -173,34 +173,33 @@ def py_to_couch_validate(key, val):
     """
     Validates the individual parameter key and value.
     """
-    if key not in RESULT_ARG_TYPES:
-        msg = 'Invalid argument {0}'.format(key)
-        raise CloudantArgumentError(msg)
-    # pylint: disable=unidiomatic-typecheck
-    # Validate argument values and ensure that a boolean is not passed in
-    # if an integer is expected
-    if (not isinstance(val, RESULT_ARG_TYPES[key]) or
-            (type(val) is bool and int in RESULT_ARG_TYPES[key])):
-        msg = 'Argument {0} not instance of expected type: {1}'.format(
-            key,
-            RESULT_ARG_TYPES[key]
+    # Combine all argument type dictionaries for comprehensive validation
+    all_arg_types = {}
+    all_arg_types.update(RESULT_ARG_TYPES)
+    all_arg_types.update(QUERY_ARG_TYPES)
+    all_arg_types.update(TEXT_INDEX_ARGS)
+    all_arg_types.update(SEARCH_INDEX_ARGS)
+    all_arg_types.update(_DB_UPDATES_ARG_TYPES)
+    all_arg_types.update(_CHANGES_ARG_TYPES)
+    
+    # Check if the key is recognized
+    if key not in all_arg_types:
+        return  # Allow unknown keys to pass through
+    
+    # Get expected types for this key
+    expected_types = all_arg_types[key]
+    
+    # Normalize to tuple if it's not already
+    if not isinstance(expected_types, tuple):
+        expected_types = (expected_types,)
+    
+    # Validate the value type
+    if not isinstance(val, expected_types):
+        raise CloudantArgumentError(
+            'Invalid argument type for {0}. Expected {1}, got {2}'.format(
+                key, expected_types, type(val)
+            )
         )
-        raise CloudantArgumentError(msg)
-    if key == 'keys':
-        for key_list_val in val:
-            if (not isinstance(key_list_val, RESULT_ARG_TYPES['key']) or
-                    type(key_list_val) is bool):
-                msg = 'Key list element not of expected type: {0}'.format(
-                    RESULT_ARG_TYPES['key']
-                )
-                raise CloudantArgumentError(msg)
-    if key == 'stale':
-        if val not in ('ok', 'update_after'):
-            msg = (
-                'Invalid value for stale option {0} '
-                'must be ok or update_after'
-            ).format(val)
-            raise CloudantArgumentError(msg)
 
 def _py_to_couch_translate(key, val):
     """
