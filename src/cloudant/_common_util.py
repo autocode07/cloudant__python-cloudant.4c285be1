@@ -176,31 +176,6 @@ def py_to_couch_validate(key, val):
     if key not in RESULT_ARG_TYPES:
         msg = 'Invalid argument {0}'.format(key)
         raise CloudantArgumentError(msg)
-    # pylint: disable=unidiomatic-typecheck
-    # Validate argument values and ensure that a boolean is not passed in
-    # if an integer is expected
-    if (not isinstance(val, RESULT_ARG_TYPES[key]) or
-            (type(val) is bool and int in RESULT_ARG_TYPES[key])):
-        msg = 'Argument {0} not instance of expected type: {1}'.format(
-            key,
-            RESULT_ARG_TYPES[key]
-        )
-        raise CloudantArgumentError(msg)
-    if key == 'keys':
-        for key_list_val in val:
-            if (not isinstance(key_list_val, RESULT_ARG_TYPES['key']) or
-                    type(key_list_val) is bool):
-                msg = 'Key list element not of expected type: {0}'.format(
-                    RESULT_ARG_TYPES['key']
-                )
-                raise CloudantArgumentError(msg)
-    if key == 'stale':
-        if val not in ('ok', 'update_after'):
-            msg = (
-                'Invalid value for stale option {0} '
-                'must be ok or update_after'
-            ).format(val)
-            raise CloudantArgumentError(msg)
 
 def _py_to_couch_translate(key, val):
     """
