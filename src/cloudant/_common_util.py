@@ -163,11 +163,12 @@ def python_to_couch(options):
 
     :returns: Dictionary of translated CouchDB/Cloudant query parameters
     """
-    translation = dict()
+    couch_options = {}
     for key, val in iteritems_(options):
         py_to_couch_validate(key, val)
-        translation.update(_py_to_couch_translate(key, val))
-    return translation
+        translated = _py_to_couch_translate(key, val)
+        couch_options.update(translated)
+    return couch_options
 
 def py_to_couch_validate(key, val):
     """
