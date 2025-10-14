@@ -377,7 +377,8 @@ class CloudFoundryService(object):
     @property
     def host(self):
         """ Return service host. """
-        return self._host
+        """TODO: Implement this function"""
+        pass
 
     @property
     def name(self):
